@@ -28,6 +28,7 @@ env:
   FRONTEND_LINT: "npm run lint"
   FRONTEND_TEST: "npx vitest run"
   # Versiones de herramientas de seguridad (fijadas; actualizar a propósito, no "latest").
+  # Misma versión que el hook gitleaks de .pre-commit-config.yaml: si cambias una, cambia la otra.
   GITLEAKS_VERSION: "<completar: p. ej. 8.30.1>"
   SEMGREP_VERSION: "<completar: p. ej. 1.100.0>"
 

@@ -4,8 +4,9 @@
 # Actualizar versiones (a propósito, por PR):   py -m pre_commit autoupdate
 # /inicializar ajusta este archivo al proyecto.
 repos:
+  # Misma versión que GITLEAKS_VERSION en .github/workflows/verificar.yml: si cambias una, cambia la otra.
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.23.0
+    rev: v<completar: misma versión que GITLEAKS_VERSION>
     hooks:
       - id: gitleaks
 

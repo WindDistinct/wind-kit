@@ -9,7 +9,7 @@ Usar en cada PR (lo aplica `/wind-kit:revisar` y también el revisor humano). Ca
 
 ## 2. Corrección
 - [ ] Cumple los criterios de aceptación del requerimiento.
-- [ ] Cada criterio de aceptación tiene un test, y ese test se vio fallar antes de implementar (TDD).
+- [ ] Cada criterio de aceptación tiene un test, y ese test se vio fallar antes de implementar (TDD) o, si cubre código existente, rompiendo temporalmente ese código.
 - [ ] Hay tests para el camino feliz, errores y casos borde (vacío, nulo, límites).
 - [ ] Los tests pasan y fallarían si se rompiera la lógica (no son triviales).
 - [ ] No se borró ni debilitó ningún test existente sin justificación aprobada.

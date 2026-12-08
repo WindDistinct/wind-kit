@@ -5,6 +5,19 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 - **MINOR** (1.1.0): funcionalidades nuevas compatibles (comandos, subagentes, reglas nuevas).
 - **PATCH** (1.0.1): correcciones.
 
+## [2.1.0] - 2026-12-08
+
+### Agregado
+- `/wind-kit:inicializar` mide el estado actual antes de proponer (issue #1, punto 3): ejecuta lint, format, tests y auditoría de dependencias sobre el código existente, y la propuesta empieza con esa tabla y con cómo quedará la CI en verde desde el primer commit.
+- Estrategia estándar para lo heredado: `--fix` en un commit aparte; **trinquete** para el lint restante (tope de advertencias o reglas ignoradas solo en archivos existentes); `npm audit fix` sin `--force` y actualizaciones dentro del rango declarado; tests que fallan van a un ticket.
+- `seguridad.md`: regla del trinquete (el tope de la deuda heredada solo baja).
+- `tdd.md`: tests de caracterización sobre código existente. Como nacen en verde, se demuestra que detectan el fallo rompiendo temporalmente el código y mostrando el rojo (issue #1, punto 4.1).
+
+### Cambiado
+- `tdd.md`: el idioma de los nombres de código y tests lo define `docs/contexto/convenciones.md`; los ejemplos del kit son ilustrativos (punto 4.2).
+- `checklist-revision.md`: acepta los tests de caracterización como "test que se vio fallar".
+- La versión de gitleaks del pre-commit ya no viene fijada (`v8.23.0`): `/wind-kit:inicializar` usa la misma que `GITLEAKS_VERSION` de la CI, y ambos archivos lo indican en un comentario (punto 4.3).
+
 ## [2.0.0] - 2026-12-08
 Reglas del kit sin stack y anexos por tecnología (issue #1, punto 2). **MAJOR:** mueve y elimina archivos de reglas; `/wind-kit:actualizar-kit` guía la migración.
 
