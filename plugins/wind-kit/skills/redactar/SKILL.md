@@ -9,7 +9,7 @@ Usa como fuente el ticket de la rama actual (`.claude/tickets/<N>-*.md`), `git l
 **`pr`**: sigue `.github/pull_request_template.md`.
 - En "Qué cambia y por qué" escribe un borrador breve y márcalo `<!-- BORRADOR: reescríbelo con tus palabras -->`. Esa sección debe terminar escribiéndola la persona.
 - Incluye `Closes #<N>`, las decisiones del ticket y el resumen de "Verificación".
-- Si `/wind-kit:verificar` no se ejecutó o tiene bloqueantes abiertos, avísame antes de redactar.
+- Si no se ejecutó la verificación que corresponde al cambio (`/wind-kit:revisar` y `/wind-kit:probar`, o `/wind-kit:verificar` si el cambio es sensible o grande; ver `CLAUDE.md`) o tiene bloqueantes abiertos, avísame antes de redactar.
 
 **`comentario`**: pregúntame el propósito (avance, pregunta al autor, bloqueo, cierre) y redacta un texto breve y claro para el issue.
 

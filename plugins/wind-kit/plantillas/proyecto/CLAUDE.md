@@ -25,10 +25,11 @@ Detalle y ejemplos en `.claude/reglas/principios.md`: léelo al planificar y ant
 
 ## Forma de trabajar
 - **No escribas código sin un plan aprobado** (`/wind-kit:ticket` o `/wind-kit:plan`).
+  **Excepción, cambio trivial:** si no altera comportamiento ni interfaz (error de tipeo, texto, comentario, formato, renombrar algo local), descríbelo en una frase, espera mi OK y aplícalo sin ticket ni plan. Si cambia comportamiento, aunque sea una línea, no es trivial: aplica TDD. Ante la duda, no es trivial.
 - **Al terminar cada paso, explica** qué cambió, por qué y qué verificar.
 - **No agregues dependencias** sin preguntar y justificar.
 - **No toques** nada fuera del alcance acordado; anótalo en el ticket.
-- Antes del PR, sugiere `/wind-kit:verificar`. No corrijas hallazgos de los subagentes sin aprobación.
+- Antes del PR, sugiere la verificación según el cambio: `/wind-kit:revisar` y `/wind-kit:probar` siempre; `/wind-kit:verificar` completo si toca autenticación, permisos, entradas externas, dependencias, esquema de datos o consultas, o si supera ~200 líneas. No corrijas hallazgos de los subagentes sin aprobación.
 
 ## Reglas
 @.claude/reglas/tdd.md

@@ -26,7 +26,6 @@ Luego, en cada proyecto: `/wind-kit:inicializar`. Detalles en el manual.
    claude plugin validate .
    claude plugin validate ./plugins/wind-kit
    py tests/test_proteger_repo.py
-   py tests/test_vigilar_protegidos.py
    py tests/test_copiar_plantillas.py
    py tests/test_instalar.py
    py tests/test_plantillas.py

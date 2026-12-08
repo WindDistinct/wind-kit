@@ -57,7 +57,12 @@ claude plugin install wind-kit@wind-kit
    ↓
 por cada paso: test rojo → código → tests en verde → lees el diff → commit (tú)
    ↓
-/wind-kit:explicar  →  /wind-kit:verificar  →  corriges bloqueantes  →  /wind-kit:redactar pr  →  publicas (tú)
+/wind-kit:explicar  →  /wind-kit:revisar + /wind-kit:probar  →  corriges bloqueantes  →  /wind-kit:redactar pr  →  publicas (tú)
+                       (o /wind-kit:verificar completo si toca auth, permisos, entradas,
+                        dependencias, esquema o consultas, o si supera ~200 líneas)
+
+Cambio trivial (sin efecto en comportamiento: error de tipeo, texto, formato):
+el agente lo describe en una frase, das el OK y lo aplica sin ticket ni plan.
    ↓
 CI en verde → merge (tú) → /wind-kit:ticket-cerrar
 ```
@@ -191,9 +196,7 @@ plugins/wind-kit/
   skills/               comandos /wind-kit:...
   agents/               subagentes de verificación (wind-kit:...)
   hooks/hooks.json      registra el hook de protección
-  scripts/              proteger-repo.py (bloquea git, GitHub y cambios al kit)
-                        vigilar-protegidos.py (revierte cambios a archivos protegidos tras cada comando)
-                        copiar-plantillas.py (copia las plantillas sin sobrescribir)
+  scripts/              proteger-repo.py (bloquea git, GitHub y cambios al kit)                        copiar-plantillas.py (copia las plantillas sin sobrescribir)
                         instalar.py (lo ejecuta la persona: archivos protegidos y pre-commit)
   plantillas/           ticket, CLAUDE.md por carpeta, docker-compose.test.yml
     proyecto/           todo lo que /wind-kit:inicializar copia a cada repo

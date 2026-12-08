@@ -11,10 +11,10 @@
 1.
 
 ## Checklist
-- [ ] Ejecuté `/wind-kit:verificar` y atendí los bloqueantes (informe adjunto abajo)
+- [ ] Ejecuté la verificación que corresponde (`/wind-kit:revisar` + `/wind-kit:probar`, o `/wind-kit:verificar` si el cambio es sensible o grande) y atendí los bloqueantes (informe adjunto abajo)
 - [ ] Puedo explicar este cambio a un compañero sin ayuda del agente
 - [ ] La CI (Verificar) está en verde — no se mergea en rojo
 
-<details><summary>Resultado de /wind-kit:verificar</summary>
+<details><summary>Resultado de la verificación</summary>
 
 </details>

@@ -5,6 +5,21 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 - **MINOR** (1.1.0): funcionalidades nuevas compatibles (comandos, subagentes, reglas nuevas).
 - **PATCH** (1.0.1): correcciones.
 
+## [2.4.0] - 2026-12-08
+Simplificación tras revisar el kit en busca de sobreingeniería.
+
+### Cambiado
+- `CLAUDE.md`: **camino corto para cambios triviales**. Un cambio sin efecto en comportamiento ni interfaz (error de tipeo, texto, comentario, formato, renombrar algo local) se describe en una frase y se aplica con el OK de la persona, sin ticket ni plan. Si cambia comportamiento, aunque sea una línea, aplica TDD.
+- `CLAUDE.md`, plantilla de PR y `/wind-kit:redactar`: **verificación proporcional**. `/wind-kit:revisar` y `/wind-kit:probar` siempre; `/wind-kit:verificar` completo solo si el cambio toca autenticación, permisos, entradas externas, dependencias, esquema de datos o consultas, o supera ~200 líneas.
+- `git-github.md` y `/wind-kit:mensaje-commit`: los commits de un ticket terminan con `Refs #<N>`; `Closes #<N>` va en la descripción del PR.
+
+### Eliminado
+- `scripts/vigilar-protegidos.py` (agregado en 2.3.0). Duplicaba el tiempo de hook de cada comando Bash (~280 ms más) para cubrir una amenaza poco probable en este flujo, y tenía huecos que un hook no puede cerrar (procesos en segundo plano, modificar el propio vigilante). Si un comando modifica un archivo protegido por un camino que `proteger-repo.py` no ve, la defensa vuelve a ser la revisión humana antes del commit.
+- Excepción del hook para agregar líneas a `.gitignore` por Bash: `/wind-kit:inicializar` edita el `.gitignore` con la herramienta Edit, que no pasa por el hook.
+
+### Se mantiene
+- `git merge-base` permitido (de 2.3.0).
+
 ## [2.3.0] - 2026-12-08
 
 ### Agregado

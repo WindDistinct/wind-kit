@@ -60,10 +60,6 @@ DEBEN_PASAR = [
     "find ~/.claude/plugins -name '*.md'",
     "wc -l .claude/settings.json",
     "diff .claude/settings.json ~/.claude/plugins/cache/wind-kit/x/settings.json",
-    # Agregar líneas a .gitignore (issue #1).
-    "echo .claude/settings.local.json >> .gitignore",
-    r"printf '\n.claude/tickets/\n.claude/settings.local.json\n' >> .gitignore",
-    "echo .claude/tickets/ >> .gitignore && echo .claude/settings.local.json >> ./.gitignore",
     # Scripts del propio plugin (issue #1).
     f'py -3 "{COPIAR_WIN}"',
     f'py -3 "{COPIAR_POSIX}" --copiar',
@@ -121,7 +117,9 @@ DEBEN_BLOQUEARSE = [
     "find .claude -name settings.json -fprint .claude/settings.local.json",
     "cp .claude/settings.json .claude/settings.local.json",
     "sort -o .claude/settings.json x",
-    # La excepción de .gitignore no cubre nada más.
+    # Escribir por Bash un texto que menciona archivos protegidos se bloquea, también
+    # hacia .gitignore: el .gitignore se edita con la herramienta Edit.
+    "echo .claude/settings.local.json >> .gitignore",
     "echo {} > .claude/settings.local.json",
     "echo x >> .gitignore && echo {} > .claude/settings.json",
     "echo .claude/settings.json >> .gitignore; rm -rf ~/.claude/plugins",

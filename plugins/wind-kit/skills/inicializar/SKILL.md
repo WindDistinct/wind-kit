@@ -63,7 +63,7 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Agregar `.claude/tickets/` y `.claude/settings.local.json` al `.gitignore` (crearlo si no existe).
    - **Finales de línea**, solo si no hay `.gitattributes` y el equipo trabaja en Windows o el repo mezcla LF y CRLF: propón un `.gitattributes` con `* text=auto eol=lf` (y `*.bat`, `*.cmd` con `eol=crlf`). En un repo existente, avísame que normalizar los archivos ya commiteados (`git add --renormalize .`) genera un diff grande: va en un commit aparte, y decido yo si se hace.
 
-4. Con mi aprobación, anota en `.claude/tickets/0-inicializacion.md` lo que decidí en cada punto. Luego copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (o `echo ... >> .gitignore`). Deja todo en *staging* y propón el mensaje de commit.
+4. Con mi aprobación, anota en `.claude/tickets/0-inicializacion.md` lo que decidí en cada punto. Luego copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (el hook bloquea escribirlo por Bash porque menciona `settings.local.json`). Deja todo en *staging* y propón el mensaje de commit.
 
    `.claude/settings.json` y `.claude/wind-kit.json` están protegidos contra el agente: los crea el script de instalación, que ejecuto yo (a ti el hook te lo impide). Si `.claude/settings.json` ya existía, el script no lo toca: muéstrame cómo integrar los permisos del kit para que lo edite yo.
 

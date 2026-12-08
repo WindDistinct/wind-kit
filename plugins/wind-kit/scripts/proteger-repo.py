@@ -3,8 +3,8 @@
 
 - git: bloquea lo que crea commits, publica o descarta trabajo.
 - Kit: impide modificar por Bash los permisos, la configuración y el plugin wind-kit.
-  Excepciones: comandos de solo lectura (cat, ls, grep...), ejecutar los scripts
-  del propio plugin (copiar plantillas) y agregar líneas a .gitignore.
+  Excepciones: comandos de solo lectura (cat, ls, grep...) y ejecutar los scripts
+  del propio plugin (copiar plantillas).
 - gh (GitHub CLI): solo permite comandos de lectura (lista blanca).
 
 Claude Code envía por stdin un JSON con el comando. Salir con código 2 bloquea
@@ -75,12 +75,6 @@ INVOCAR_SCRIPT = re.compile(
     r"""^\s*(?:py(?:\s+-3)?|python3?)\s+("[^"]+"|'[^']+'|\S+)((?:\s+[\w.\-/\\:=]+)*)\s*$"""
 )
 
-# Agregar líneas a .gitignore (p. ej. `.claude/settings.local.json`): solo echo/printf
-# con >> hacia .gitignore, uno o varios unidos por && o ;, sin variables ni subcomandos.
-AGREGAR_GITIGNORE = re.compile(
-    r"""^\s*(?:echo|printf)\s+[^$`<>|&;()\n]*?\s*>>\s*(?:\./)?\.gitignore\s*$"""
-)
-
 
 # Lectura: un solo comando de solo lectura, sin redirecciones, tuberías, encadenados,
 # variables ni subcomandos. find, sin las opciones que ejecutan, borran o escriben.
@@ -111,16 +105,10 @@ def es_script_permitido(comando: str) -> bool:
     return any(ruta == CARPETA_SCRIPTS / nombre for nombre in SCRIPTS_PERMITIDOS)
 
 
-def es_agregar_gitignore(comando: str) -> bool:
-    partes = re.split(r"&&|;|\n", comando)
-    return all(AGREGAR_GITIGNORE.match(p) for p in partes)
-
-
 def toca_protegidos(comando: str) -> bool:
     if not PROTEGIDOS.search(comando):
         return False
-    return not (es_solo_lectura(comando) or es_script_permitido(comando)
-                or es_agregar_gitignore(comando))
+    return not (es_solo_lectura(comando) or es_script_permitido(comando))
 
 
 def revisar_gh(comando: str) -> str | None:
