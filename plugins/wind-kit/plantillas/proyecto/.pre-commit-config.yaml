@@ -1,0 +1,35 @@
+# Revisión local antes de cada commit (secretos y lint).
+# Instalar una vez por máquina:   py -m pip install pre-commit
+#                                 py -m pre_commit install
+# Actualizar versiones (a propósito, por PR):   py -m pre_commit autoupdate
+# /inicializar ajusta este archivo al proyecto.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.23.0
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+      - id: check-merge-conflict
+
+  # Backend: quitar este bloque si el proyecto no tiene Python.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.1
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  # Frontend: descomentar y ajustar la carpeta si el proyecto tiene React.
+  # - repo: local
+  #   hooks:
+  #     - id: eslint
+  #       name: eslint
+  #       entry: npm --prefix frontend run lint
+  #       language: system
+  #       files: ^frontend/.*\.(js|jsx|ts|tsx)$
+  #       pass_filenames: false

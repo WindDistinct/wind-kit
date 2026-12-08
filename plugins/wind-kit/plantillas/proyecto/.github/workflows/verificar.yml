@@ -1,0 +1,136 @@
+# Verificación de calidad y seguridad.
+# - Corre en cada PR y en cada push a main (aviso temprano).
+# - Es reutilizable: un flujo de despliegue puede llamarlo antes de desplegar
+#   (uses: ./.github/workflows/verificar.yml) para que bloquee el despliegue si falla.
+# - La sección "Configuración del proyecto" la completa /inicializar.
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # ── Configuración del proyecto ──────────────────────────────────────────
+  BACKEND_DIR: "<completar: carpeta del backend ('.' si está en la raíz; vacío si no hay)>"
+  FRONTEND_DIR: "<completar: carpeta del frontend ('.' si está en la raíz; vacío si no hay)>"
+  PYTHON_VERSION: "<completar>"
+  NODE_VERSION: "<completar>"
+  BACKEND_INSTALL: "<completar: p. ej. pip install -r requirements.txt -r requirements-dev.txt>"
+  BACKEND_LINT: "ruff check . && ruff format --check ."
+  BACKEND_TEST: "pytest"
+  FRONTEND_LINT: "npm run lint"
+  FRONTEND_TEST: "npx vitest run"
+  # Versiones de herramientas de seguridad (fijadas; actualizar a propósito, no "latest").
+  GITLEAKS_VERSION: "<completar: p. ej. 8.30.1>"
+  SEMGREP_VERSION: "<completar: p. ej. 1.100.0>"
+
+jobs:
+  config:
+    name: Detectar partes del proyecto
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.d.outputs.backend }}
+      frontend: ${{ steps.d.outputs.frontend }}
+    steps:
+      - id: d
+        run: |
+          echo "backend=${{ env.BACKEND_DIR != '' }}" >> "$GITHUB_OUTPUT"
+          echo "frontend=${{ env.FRONTEND_DIR != '' }}" >> "$GITHUB_OUTPUT"
+
+  backend:
+    name: Backend (lint, tests, dependencias)
+    needs: config
+    if: needs.config.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:<completar-version-produccion>   # GitHub no permite variables aquí
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: app_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:<completar-version-produccion>
+        ports: ["6380:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+      mongo:
+        image: mongo:<completar-version-produccion>
+        ports: ["27018:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Mismas URLs que con docker-compose.test.yml en local.
+      TEST_DATABASE_URL: postgresql://test:test@localhost:5433/app_test
+      TEST_REDIS_URL: redis://localhost:6380/0
+      TEST_MONGO_URL: mongodb://localhost:27018/app_test
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Instalar dependencias
+        working-directory: ${{ env.BACKEND_DIR }}
+        run: ${{ env.BACKEND_INSTALL }}
+      - name: Lint y formato
+        working-directory: ${{ env.BACKEND_DIR }}
+        run: ${{ env.BACKEND_LINT }}
+      - name: Tests (unitarios e integración)
+        working-directory: ${{ env.BACKEND_DIR }}
+        run: ${{ env.BACKEND_TEST }}
+      - name: Dependencias con vulnerabilidades conocidas (pip-audit)
+        working-directory: ${{ env.BACKEND_DIR }}
+        run: |
+          pip install pip-audit
+          pip-audit
+
+  frontend:
+    name: Frontend (lint, tests, dependencias)
+    needs: config
+    if: needs.config.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ env.FRONTEND_DIR }}/package-lock.json
+      - name: Instalar dependencias
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm ci
+      - name: Lint
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: ${{ env.FRONTEND_LINT }}
+      - name: Tests de componentes
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: ${{ env.FRONTEND_TEST }}
+      - name: Dependencias con vulnerabilidades altas o críticas (npm audit)
+        working-directory: ${{ env.FRONTEND_DIR }}
+        run: npm audit --audit-level=high
+
+  seguridad:
+    name: Seguridad (secretos y código inseguro)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # historial completo: un secreto borrado sigue en el historial
+      - name: Secretos en el historial (gitleaks)
+        run: |
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git . --redact --verbose
+      - name: Código inseguro, severidad alta (Semgrep)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "semgrep/semgrep:${SEMGREP_VERSION}" \
+            semgrep scan --config p/default --severity ERROR --error --metrics=off

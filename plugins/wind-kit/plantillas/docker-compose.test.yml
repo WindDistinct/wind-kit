@@ -1,0 +1,26 @@
+# Servicios para tests de integración. NO usar para desarrollo ni producción.
+# /inicializar reemplaza <version-produccion> por las versiones reales (pregunta si no las encuentra).
+# Puertos distintos a los de desarrollo para evitar choques.
+services:
+  postgres-test:
+    image: postgres:<version-produccion>
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: app_test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data   # datos en memoria: rápido y siempre limpio
+
+  redis-test:
+    image: redis:<version-produccion>
+    ports:
+      - "6380:6379"
+
+  mongo-test:
+    image: mongo:<version-produccion>
+    ports:
+      - "27018:27017"
+    tmpfs:
+      - /data/db

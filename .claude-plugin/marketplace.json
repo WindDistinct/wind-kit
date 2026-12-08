@@ -1,0 +1,14 @@
+{
+  "name": "wind-kit",
+  "description": "Kit de trabajo con Claude Code: planificación, tickets, TDD, verificación y seguridad para proyectos FastAPI + React",
+  "owner": {
+    "name": "<TU-USUARIO-GITHUB>"
+  },
+  "plugins": [
+    {
+      "name": "wind-kit",
+      "source": "./plugins/wind-kit",
+      "description": "Comandos, subagentes de verificación, hook de protección de git/GitHub y plantillas de proyecto"
+    }
+  ]
+}

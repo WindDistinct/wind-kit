@@ -1,0 +1,53 @@
+---
+disable-model-invocation: true
+description: Instala y configura wind-kit en este repositorio antes de empezar a trabajar
+---
+Vas a preparar este repositorio para trabajar con wind-kit. **No escribas ningún archivo hasta que yo apruebe la propuesta del paso 3.**
+
+Las plantillas del proyecto están en `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` (misma estructura de carpetas que tendrá el repo) y las auxiliares en `${CLAUDE_PLUGIN_ROOT}/plantillas/`. La versión del plugin está en `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
+
+1. **Detecta** (sin modificar nada):
+   - Si ya existe `.claude/wind-kit.json`, el kit ya está instalado: detente y sugiere `/wind-kit:actualizar-kit`.
+   - Prerrequisitos: `gh auth status` (GitHub CLI autenticado), `py --version` y `docker compose version` (Docker Desktop). Si falta alguno, avísame cómo resolverlo.
+   - Qué archivos de las plantillas **ya existen** en el repo (`CLAUDE.md`, `.claude/settings.json`, `.github/workflows/`, `.pre-commit-config.yaml`, `.github/pull_request_template.md`…). Nunca los sobrescribas: para cada uno propón cómo integrar el contenido.
+   - ¿Es un proyecto nuevo o existente? Si es existente, ¿su estructura coincide con `.claude/reglas/arquitectura.md` de la plantilla? Si no coincide, la existente manda: descríbela en `convenciones.md`.
+   - Estructura: ¿monorepo (backend + frontend) o un solo proyecto? ¿En qué carpetas?
+   - Stack y versiones (Python/Node, BD, ORM, librerías clave, gestor de paquetes).
+   - Comandos de tests, lint y format (revisa `pyproject.toml`, `package.json`, `Makefile`, CI).
+   - Tests actuales: herramientas, carpetas, cómo se conectan a la BD, si existe `docker-compose.test.yml`, y si hay Vitest/Jest y Playwright.
+   - Versiones de PostgreSQL, Redis y MongoDB en producción (busca en docker-compose, CI o documentación).
+   - Convenciones visibles: estructura de routers y componentes, nombres, idioma de los comentarios.
+
+2. **Pregúntame** todo lo que no puedas confirmar en el código, en una sola tanda. Como mínimo:
+   - Propósito del sistema y usuarios.
+   - Términos del negocio para el glosario.
+   - Decisiones técnicas importantes que conozca y que no estén escritas.
+   - Carpetas o archivos que no debes tocar.
+   - Versiones de producción de PostgreSQL, Redis y MongoDB que no hayas encontrado.
+   - Flujos críticos del sistema (candidatos a tests end-to-end).
+   - Usuario u organización de GitHub donde está el repo `wind-kit` (para `.claude/settings.json`), si la plantilla aún dice `<TU-USUARIO-GITHUB>`.
+
+3. **Propón** (muéstrame el contenido antes de escribir):
+   - Copia de todas las plantillas de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` al repo, con los campos `<completar>` resueltos.
+   - `CLAUDE.md`: si es monorepo, crea además `backend/CLAUDE.md` y `frontend/CLAUDE.md` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/CLAUDE.backend.md` y `CLAUDE.frontend.md`; si es un solo proyecto, integra la plantilla que corresponda en el `CLAUDE.md` raíz.
+   - El contexto inicial en `docs/contexto/` siguiendo las instrucciones de `/wind-kit:actualizar-mapa completo`.
+   - Si no existe, `docker-compose.test.yml` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/docker-compose.test.yml`, con las versiones de producción. Si existe uno equivalente, úsalo y no lo dupliques.
+   - **CI**: completa la configuración y las imágenes de servicios de `.github/workflows/verificar.yml`. Para `GITLEAKS_VERSION` y `SEMGREP_VERSION` consulta la última versión publicada (`gh release view --repo gitleaks/gitleaks --json tagName`, `gh release view --repo semgrep/semgrep --json tagName`). Si el repo ya tiene flujos en `.github/workflows/`, léelos, dime qué verifican y propón cómo convivir sin duplicar (p. ej. que el flujo de despliegue llame a `verificar.yml`). No modifiques flujos existentes sin mi aprobación.
+   - **Pre-commit**: ajusta `.pre-commit-config.yaml` a las partes del proyecto (quita ruff si no hay Python; activa eslint con la carpeta correcta si hay React).
+   - Que los tests lean la conexión de `TEST_DATABASE_URL`, `TEST_REDIS_URL` y `TEST_MONGO_URL` (o mapea los nombres que ya use el proyecto en `verificar.yml`).
+   - Si los tests no están preparados para TDD (sin fixtures de BD de prueba, sin configuración de Vitest), propón los cambios mínimos y pregúntame antes de incluirlos; pueden requerir dependencias.
+   - Agregar `.claude/tickets/` y `.claude/settings.local.json` al `.gitignore` (crearlo si no existe).
+
+4. Con mi aprobación, escribe los archivos. `.claude/settings.json` y `.claude/wind-kit.json` están protegidos contra el agente: **muéstrame su contenido final para que los cree yo**. `.claude/wind-kit.json` registra la versión instalada:
+   ```json
+   { "version": "<version de plugin.json>", "instalado": "<fecha>" }
+   ```
+   Deja el resto en *staging* y propón el mensaje de commit.
+
+5. Lístame los pasos manuales pendientes que solo yo puedo hacer:
+   - Crear `.claude/settings.json` y `.claude/wind-kit.json` con el contenido que me mostraste.
+   - Pedir a cada compañero que, al abrir el repo, acepte la confianza de la carpeta y ejecute `claude plugin install wind-kit@wind-kit --scope project`.
+   - `py -m pip install pre-commit`, luego `py -m pre_commit install` y `py -m pre_commit autoupdate`.
+   - En GitHub → Settings → Advanced Security (o "Code security"): activar **Dependabot alerts** y **Dependabot security updates**.
+   - Acordar con el equipo: no se mergea un PR con la CI en rojo.
+   - Probar el bloqueo: pedirle al agente "haz git commit" y confirmar que se bloquea.
