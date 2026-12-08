@@ -27,6 +27,7 @@ Luego, en cada proyecto: `/wind-kit:inicializar`. Detalles en el manual.
    claude plugin validate ./plugins/wind-kit
    py tests/test_proteger_repo.py
    py tests/test_copiar_plantillas.py
+   py tests/test_instalar.py
    ```
 3. Sube `version` en `plugins/wind-kit/.claude-plugin/plugin.json` según `CHANGELOG.md` (MAJOR.MINOR.PATCH) y registra los cambios en el `CHANGELOG.md`.
    **Sin cambiar `version`, los usuarios no reciben la actualización.**

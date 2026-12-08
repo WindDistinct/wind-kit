@@ -16,6 +16,10 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 ### Agregado
 - `scripts/copiar-plantillas.py`: copia las plantillas de proyecto sin que el agente las reescriba. Nunca sobrescribe archivos existentes ni crea los protegidos.
 - `/wind-kit:inicializar` usa el script para copiar y lee los archivos del plugin con Read.
+- `scripts/instalar.py` (issue #1, punto 6): lo ejecuta la persona al final de `/wind-kit:inicializar`. Crea `.claude/settings.json` y `.claude/wind-kit.json` e instala y activa pre-commit en un solo paso, sin sobrescribir lo que exista. El hook impide que lo ejecute el agente.
+
+### Cambiado
+- Ya no se pide ejecutar `pre_commit autoupdate` al instalar ni a cada compañero: las versiones de `.pre-commit-config.yaml` se actualizan por PR.
 
 ## [1.0.0] - 2026-12-07
 Primera versión.

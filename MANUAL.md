@@ -29,7 +29,7 @@ claude plugin install wind-kit@wind-kit
 
 **B. En cada repo nuevo (una sola vez, lo hace una persona):**
 1. Abre Claude Code en la raíz del repo y ejecuta `/wind-kit:inicializar`. Copia las plantillas del plugin (reglas, `CLAUDE.md`, CI, pre-commit…), detecta el stack, te hace preguntas y te propone todo. No escribe nada sin tu aprobación.
-2. Crea tú `.claude/settings.json` y `.claude/wind-kit.json` con el contenido que te muestra (el agente no puede escribirlos).
+2. Ejecuta tú el comando de instalación que te da al final (`py -3 ".../scripts/instalar.py"`). Crea `.claude/settings.json` y `.claude/wind-kit.json` (el agente no puede escribirlos) e instala y activa pre-commit. No sobrescribe nada que ya exista.
 3. Prueba el bloqueo: pídele *"haz git commit"*. Debe responder que está bloqueado.
 4. Revisa lo generado y haz el commit tú.
 5. En GitHub → **Settings → Advanced Security** (puede llamarse "Code security"): activa **Dependabot alerts** y **Dependabot security updates**.
@@ -40,8 +40,8 @@ claude plugin install wind-kit@wind-kit
    ```
    py -m pip install pre-commit
    py -m pre_commit install
-   py -m pre_commit autoupdate
    ```
+   No ejecutes `py -m pre_commit autoupdate` por tu cuenta: cambia las versiones de `.pre-commit-config.yaml`, y eso se hace a propósito, por PR.
 
 **Actualizaciones:**
 - Activa la actualización automática en `/plugin` → **Marketplaces** → `wind-kit`. Si no, actualiza con `/plugin marketplace update wind-kit`.
@@ -191,6 +191,7 @@ plugins/wind-kit/
   hooks/hooks.json      registra el hook de protección
   scripts/              proteger-repo.py (bloquea git, GitHub y cambios al kit)
                         copiar-plantillas.py (copia las plantillas sin sobrescribir)
+                        instalar.py (lo ejecuta la persona: archivos protegidos y pre-commit)
   plantillas/           ticket, CLAUDE.md por carpeta, docker-compose.test.yml
     proyecto/           todo lo que /wind-kit:inicializar copia a cada repo
   CHANGELOG.md          cambios por versión

@@ -116,6 +116,7 @@ DEBEN_BLOQUEARSE = [
     # La excepción de scripts no cubre otros scripts ni comandos compuestos.
     f'py -3 "{COPIAR_FALSO}" --copiar',
     f'py -3 "{HOOK.parent / "otro.py"}"',
+    f'py -3 "{HOOK.parent / "instalar.py"}"',  # lo ejecuta la persona, no el agente
     f'py -3 "{COPIAR_POSIX}" > .claude/settings.json',
     f'py -3 "{COPIAR_POSIX}" && echo {{}} > .claude/settings.json',
     f'py -3 "{COPIAR_POSIX}" $(rm -rf ~/.claude/plugins)',

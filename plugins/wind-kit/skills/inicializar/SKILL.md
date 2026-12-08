@@ -47,16 +47,17 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Si los tests no están preparados para TDD (sin fixtures de BD de prueba, sin configuración de Vitest), propón los cambios mínimos y pregúntame antes de incluirlos; pueden requerir dependencias.
    - Agregar `.claude/tickets/` y `.claude/settings.local.json` al `.gitignore` (crearlo si no existe).
 
-4. Con mi aprobación, copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (o `echo ... >> .gitignore`). `.claude/settings.json` y `.claude/wind-kit.json` están protegidos contra el agente: **muéstrame su contenido final para que los cree yo**. `.claude/wind-kit.json` registra la versión instalada:
-   ```json
-   { "version": "<version de plugin.json>", "instalado": "<fecha>" }
-   ```
-   Deja el resto en *staging* y propón el mensaje de commit.
+4. Con mi aprobación, copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (o `echo ... >> .gitignore`). Deja todo en *staging* y propón el mensaje de commit.
 
-5. Lístame los pasos manuales pendientes que solo yo puedo hacer:
-   - Crear `.claude/settings.json` y `.claude/wind-kit.json` con el contenido que me mostraste.
-   - Pedir a cada compañero que, al abrir el repo, acepte la confianza de la carpeta y ejecute `claude plugin install wind-kit@wind-kit --scope project`.
-   - `py -m pip install pre-commit`, luego `py -m pre_commit install` y `py -m pre_commit autoupdate`.
-   - En GitHub → Settings → Advanced Security (o "Code security"): activar **Dependabot alerts** y **Dependabot security updates**.
-   - Acordar con el equipo: no se mergea un PR con la CI en rojo.
+   `.claude/settings.json` y `.claude/wind-kit.json` están protegidos contra el agente: los crea el script de instalación, que ejecuto yo (a ti el hook te lo impide). Si `.claude/settings.json` ya existía, el script no lo toca: muéstrame cómo integrar los permisos del kit para que lo edite yo.
+
+5. Dame **el comando exacto** para terminar la instalación, con la ruta del plugin resuelta y `--repo-kit <dueño/repo>` solo si el repo del kit no es `WindDistinct/wind-kit`:
+   ```
+   py -3 "${CLAUDE_PLUGIN_ROOT}/scripts/instalar.py" [--repo-kit dueño/repo]
+   ```
+   Explícame que crea `.claude/settings.json` (copia de la plantilla) y `.claude/wind-kit.json` (versión instalada), e instala y activa pre-commit. Después lístame lo que sigue siendo manual:
    - Probar el bloqueo: pedirle al agente "haz git commit" y confirmar que se bloquea.
+   - Revisar los cambios y hacer el commit.
+   - En GitHub → Settings → Advanced Security (o "Code security"): activar **Dependabot alerts** y **Dependabot security updates**.
+   - Pedir a cada compañero que, al abrir el repo, acepte la confianza de la carpeta, ejecute `claude plugin install wind-kit@wind-kit --scope project` y active pre-commit (`py -m pip install pre-commit` y `py -m pre_commit install`).
+   - Acordar con el equipo: no se mergea un PR con la CI en rojo.
