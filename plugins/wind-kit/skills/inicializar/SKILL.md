@@ -17,7 +17,8 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
 
 1. **Detecta** (sin modificar nada):
    - Si ya existe `.claude/wind-kit.json`, el kit ya está instalado: detente y sugiere `/wind-kit:actualizar-kit`.
-   - Prerrequisitos: `gh auth status` (GitHub CLI autenticado), `py --version` y `docker compose version` (Docker Desktop). Si falta alguno, avísame cómo resolverlo.
+   - Prerrequisitos: `gh auth status` (GitHub CLI autenticado), `py --version` y, si el proyecto tiene bases de datos, `docker compose version` (Docker Desktop). Si falta alguno, avísame cómo resolverlo.
+   - Repo del marketplace wind-kit (para `.claude/settings.json`): léelo con Read en `~/.claude/plugins/known_marketplaces.json` (entrada `wind-kit`, campo `source`) y conviértelo a `dueño/repo` (p. ej. `https://github.com/WindDistinct/wind-kit.git` → `WindDistinct/wind-kit`).
    - Qué archivos de las plantillas **ya existen** en el repo (ejecuta el script de copia sin `--copiar`) (`CLAUDE.md`, `.claude/settings.json`, `.github/workflows/`, `.pre-commit-config.yaml`, `.github/pull_request_template.md`…). Nunca los sobrescribas: para cada uno propón cómo integrar el contenido.
    - ¿Es un proyecto nuevo o existente? Si es existente, ¿su estructura coincide con la arquitectura de referencia de los anexos que aplican? Si no coincide, la existente manda: descríbela en `convenciones.md`.
    - Estructura: ¿monorepo (backend + frontend) o un solo proyecto? ¿En qué carpetas?
@@ -26,16 +27,17 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Tests actuales: herramientas, carpetas, cómo se conectan a la BD, si existe `docker-compose.test.yml`, y si hay Vitest/Jest y Playwright.
    - Si hay bases de datos: sus versiones en producción (busca en docker-compose, CI o documentación).
    - Convenciones visibles: estructura de routers y componentes, nombres, idioma de los comentarios.
+   - Finales de línea: si existe `.gitattributes`, el valor de `git config core.autocrlf` y si el repo mezcla LF y CRLF (`git ls-files --eol`).
    - **Estado actual** (lo que la CI va a verificar desde el primer commit): ejecuta sobre el código tal como está lint, format, tests y auditoría de dependencias (`npm audit --audit-level=high`, `py -m pip_audit`). Anota cuántos errores hay por regla o paquete y su severidad. No corrijas nada ni instales dependencias o herramientas: si algo no se puede medir (faltan dependencias instaladas, la herramienta no está, los tests necesitan una BD que no está corriendo), dilo y sigue. Si no hay tests, anótalo: el paso de tests de la CI fallaría sin archivos de test.
 
-2. **Pregúntame** todo lo que no puedas confirmar en el código, en una sola tanda. Como mínimo:
+2. **Pregúntame** todo lo que no puedas confirmar en el código, en una sola tanda. No preguntes lo que ya averiguaste en el paso 1 ni lo que no aplica al proyecto. Como mínimo:
    - Propósito del sistema y usuarios.
    - Términos del negocio para el glosario.
    - Decisiones técnicas importantes que conozca y que no estén escritas.
    - Carpetas o archivos que no debes tocar.
    - Versiones de producción de las bases de datos del proyecto que no hayas encontrado (omítelo si no hay BD).
    - Flujos críticos del sistema (candidatos a tests end-to-end).
-   - Usuario u organización de GitHub donde está el repo `wind-kit` (para `.claude/settings.json`), si la plantilla aún dice `WindDistinct`.
+   - Repo del marketplace wind-kit, solo si no lo encontraste en el paso 1.
 
 3. **Propón.** Escribe la propuesta completa en `.claude/tickets/0-inicializacion.md`, para que la revise con calma y quede registrada. `.claude/tickets/` queda ignorado por git: nunca la agregues al *staging*. En el chat muéstrame **solo un resumen**:
    - la tabla del estado inicial;
@@ -52,13 +54,14 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Copia de las plantillas de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` al repo con el script de copia. Lista las que se copian sin cambios y, de las que se adaptan (campos `<completar>` u otros ajustes), muestra solo los cambios respecto de la plantilla.
    - **Archivos del kit** (`.claude/reglas/*.md`, `docs/checklist-revision.md`) y **anexos** que apliquen: se copian sin cambios. Los anexos no se copian solos: nómbralos (`--copiar .claude/reglas/stack/<anexo>.md`). Las excepciones del proyecto van en "Ajustes del proyecto" de `CLAUDE.md`, nunca editando un archivo del kit.
    - `CLAUDE.md`: importa los anexos que aplican. Si es monorepo, crea además `backend/CLAUDE.md` y `frontend/CLAUDE.md` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/CLAUDE.backend.md` y `CLAUDE.frontend.md`, cada uno con sus anexos; si es un solo proyecto, los imports van en el `CLAUDE.md` raíz.
-   - El contexto inicial en `docs/contexto/` siguiendo las instrucciones de `/wind-kit:actualizar-mapa completo`.
+   - El contexto inicial en `docs/contexto/` siguiendo las instrucciones de `/wind-kit:actualizar-mapa completo`, con dos diferencias: mapea el código tal como está aunque haya cambios sin commit (todo es nuevo para el kit) y, como último commit mapeado, usa el `HEAD` actual (`git rev-parse --short HEAD`). Si el repo aún no tiene commits, deja `<sin commits>`: el próximo `/wind-kit:actualizar-mapa` hará un mapeo completo.
    - Si el proyecto tiene bases de datos y no existe, `docker-compose.test.yml` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/docker-compose.test.yml`, solo con sus servicios y las versiones de producción. Si existe uno equivalente, úsalo y no lo dupliques. Sin BD, no se crea.
    - **CI**: completa la configuración de `.github/workflows/verificar.yml` y borra lo que no aplica: el job `backend` o `frontend` (con sus variables en `env`) y los servicios de BD que el proyecto no usa (con sus `TEST_*_URL`). Para `GITLEAKS_VERSION` y `SEMGREP_VERSION` consulta la última versión publicada (`gh release view --repo gitleaks/gitleaks --json tagName`, `gh release view --repo semgrep/semgrep --json tagName`). Usa la misma versión de gitleaks en el `rev` de `.pre-commit-config.yaml`, para que la CI y el pre-commit revisen igual. Si el repo ya tiene flujos en `.github/workflows/`, léelos, dime qué verifican y propón cómo convivir sin duplicar (p. ej. que el flujo de despliegue llame a `verificar.yml`). No modifiques flujos existentes sin mi aprobación.
    - **Pre-commit**: ajusta `.pre-commit-config.yaml` a las partes del proyecto (quita ruff si no hay Python; activa eslint con la carpeta y extensiones correctas si hay frontend JS/TS).
    - Si hay BD: que los tests lean la conexión de las variables `TEST_*_URL` de los anexos de datos (o mapea los nombres que ya use el proyecto en `verificar.yml`).
    - Si los tests no están preparados para TDD (sin fixtures de BD de prueba, sin configuración de Vitest), propón los cambios mínimos y pregúntame antes de incluirlos; pueden requerir dependencias.
    - Agregar `.claude/tickets/` y `.claude/settings.local.json` al `.gitignore` (crearlo si no existe).
+   - **Finales de línea**, solo si no hay `.gitattributes` y el equipo trabaja en Windows o el repo mezcla LF y CRLF: propón un `.gitattributes` con `* text=auto eol=lf` (y `*.bat`, `*.cmd` con `eol=crlf`). En un repo existente, avísame que normalizar los archivos ya commiteados (`git add --renormalize .`) genera un diff grande: va en un commit aparte, y decido yo si se hace.
 
 4. Con mi aprobación, anota en `.claude/tickets/0-inicializacion.md` lo que decidí en cada punto. Luego copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (o `echo ... >> .gitignore`). Deja todo en *staging* y propón el mensaje de commit.
 

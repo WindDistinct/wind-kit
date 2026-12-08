@@ -19,7 +19,7 @@ from pathlib import Path
 
 # --- git: subcomandos reservados a la persona -------------------------------
 BLOQUEADOS_GIT = (
-    "commit", "push", "restore", "reset", "stash", "merge", "rebase",
+    "commit", "push", "restore", "reset", "merge", "rebase",
     "clean", "cherry-pick", "revert", "am", "filter-branch", "filter-repo",
     "update-ref", "gc", "prune",
 )
@@ -30,6 +30,9 @@ GIT = r"\bgit\b(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+"
 REGLAS_GIT = [
     (re.compile(GIT + r"(" + "|".join(map(re.escape, BLOQUEADOS_GIT)) + r")\b"),
      "git {0} está reservado a la persona."),
+    # stash list/show solo leen; cualquier otro stash guarda, aplica o borra trabajo.
+    (re.compile(GIT + r"(stash)\b(?!\s+(?:list|show)\b)"),
+     "git {0} (salvo list y show) está reservado a la persona."),
     (re.compile(GIT + r"branch\b[^;&|\n]*\s(-d|-D|--delete)\b"),
      "Borrar ramas está reservado a la persona."),
     (re.compile(GIT + r"checkout\b[^;&|\n]*(\s--\s|\s\.(\s|$))"),
