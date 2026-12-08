@@ -19,12 +19,12 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Si ya existe `.claude/wind-kit.json`, el kit ya está instalado: detente y sugiere `/wind-kit:actualizar-kit`.
    - Prerrequisitos: `gh auth status` (GitHub CLI autenticado), `py --version` y `docker compose version` (Docker Desktop). Si falta alguno, avísame cómo resolverlo.
    - Qué archivos de las plantillas **ya existen** en el repo (ejecuta el script de copia sin `--copiar`) (`CLAUDE.md`, `.claude/settings.json`, `.github/workflows/`, `.pre-commit-config.yaml`, `.github/pull_request_template.md`…). Nunca los sobrescribas: para cada uno propón cómo integrar el contenido.
-   - ¿Es un proyecto nuevo o existente? Si es existente, ¿su estructura coincide con `.claude/reglas/arquitectura.md` de la plantilla? Si no coincide, la existente manda: descríbela en `convenciones.md`.
+   - ¿Es un proyecto nuevo o existente? Si es existente, ¿su estructura coincide con la arquitectura de referencia de los anexos que aplican? Si no coincide, la existente manda: descríbela en `convenciones.md`.
    - Estructura: ¿monorepo (backend + frontend) o un solo proyecto? ¿En qué carpetas?
-   - Stack y versiones (Python/Node, BD, ORM, librerías clave, gestor de paquetes).
+   - Stack y versiones (Python/Node, framework, BD, ORM, librerías clave, gestor de paquetes). Con eso, qué **anexos** de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/.claude/reglas/stack/` aplican. Si una tecnología del proyecto no tiene anexo, dilo: sus reglas irán en `convenciones.md`.
    - Comandos de tests, lint y format (revisa `pyproject.toml`, `package.json`, `Makefile`, CI).
    - Tests actuales: herramientas, carpetas, cómo se conectan a la BD, si existe `docker-compose.test.yml`, y si hay Vitest/Jest y Playwright.
-   - Versiones de PostgreSQL, Redis y MongoDB en producción (busca en docker-compose, CI o documentación).
+   - Si hay bases de datos: sus versiones en producción (busca en docker-compose, CI o documentación).
    - Convenciones visibles: estructura de routers y componentes, nombres, idioma de los comentarios.
 
 2. **Pregúntame** todo lo que no puedas confirmar en el código, en una sola tanda. Como mínimo:
@@ -32,18 +32,19 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Términos del negocio para el glosario.
    - Decisiones técnicas importantes que conozca y que no estén escritas.
    - Carpetas o archivos que no debes tocar.
-   - Versiones de producción de PostgreSQL, Redis y MongoDB que no hayas encontrado.
+   - Versiones de producción de las bases de datos del proyecto que no hayas encontrado (omítelo si no hay BD).
    - Flujos críticos del sistema (candidatos a tests end-to-end).
    - Usuario u organización de GitHub donde está el repo `wind-kit` (para `.claude/settings.json`), si la plantilla aún dice `WindDistinct`.
 
 3. **Propón** (muéstrame el contenido antes de escribir):
    - Copia de las plantillas de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` al repo con el script de copia. Lista las que se copian sin cambios y, de las que se adaptan (campos `<completar>` u otros ajustes), muestra solo los cambios respecto de la plantilla.
-   - `CLAUDE.md`: si es monorepo, crea además `backend/CLAUDE.md` y `frontend/CLAUDE.md` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/CLAUDE.backend.md` y `CLAUDE.frontend.md`; si es un solo proyecto, integra la plantilla que corresponda en el `CLAUDE.md` raíz.
+   - **Archivos del kit** (`.claude/reglas/*.md`, `docs/checklist-revision.md`) y **anexos** que apliquen: se copian sin cambios. Los anexos no se copian solos: nómbralos (`--copiar .claude/reglas/stack/<anexo>.md`). Las excepciones del proyecto van en "Ajustes del proyecto" de `CLAUDE.md`, nunca editando un archivo del kit.
+   - `CLAUDE.md`: importa los anexos que aplican. Si es monorepo, crea además `backend/CLAUDE.md` y `frontend/CLAUDE.md` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/CLAUDE.backend.md` y `CLAUDE.frontend.md`, cada uno con sus anexos; si es un solo proyecto, los imports van en el `CLAUDE.md` raíz.
    - El contexto inicial en `docs/contexto/` siguiendo las instrucciones de `/wind-kit:actualizar-mapa completo`.
-   - Si no existe, `docker-compose.test.yml` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/docker-compose.test.yml`, con las versiones de producción. Si existe uno equivalente, úsalo y no lo dupliques.
-   - **CI**: completa la configuración y las imágenes de servicios de `.github/workflows/verificar.yml`. Para `GITLEAKS_VERSION` y `SEMGREP_VERSION` consulta la última versión publicada (`gh release view --repo gitleaks/gitleaks --json tagName`, `gh release view --repo semgrep/semgrep --json tagName`). Si el repo ya tiene flujos en `.github/workflows/`, léelos, dime qué verifican y propón cómo convivir sin duplicar (p. ej. que el flujo de despliegue llame a `verificar.yml`). No modifiques flujos existentes sin mi aprobación.
-   - **Pre-commit**: ajusta `.pre-commit-config.yaml` a las partes del proyecto (quita ruff si no hay Python; activa eslint con la carpeta correcta si hay React).
-   - Que los tests lean la conexión de `TEST_DATABASE_URL`, `TEST_REDIS_URL` y `TEST_MONGO_URL` (o mapea los nombres que ya use el proyecto en `verificar.yml`).
+   - Si el proyecto tiene bases de datos y no existe, `docker-compose.test.yml` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/docker-compose.test.yml`, solo con sus servicios y las versiones de producción. Si existe uno equivalente, úsalo y no lo dupliques. Sin BD, no se crea.
+   - **CI**: completa la configuración de `.github/workflows/verificar.yml` y borra lo que no aplica: el job `backend` o `frontend` (con sus variables en `env`) y los servicios de BD que el proyecto no usa (con sus `TEST_*_URL`). Para `GITLEAKS_VERSION` y `SEMGREP_VERSION` consulta la última versión publicada (`gh release view --repo gitleaks/gitleaks --json tagName`, `gh release view --repo semgrep/semgrep --json tagName`). Si el repo ya tiene flujos en `.github/workflows/`, léelos, dime qué verifican y propón cómo convivir sin duplicar (p. ej. que el flujo de despliegue llame a `verificar.yml`). No modifiques flujos existentes sin mi aprobación.
+   - **Pre-commit**: ajusta `.pre-commit-config.yaml` a las partes del proyecto (quita ruff si no hay Python; activa eslint con la carpeta y extensiones correctas si hay frontend JS/TS).
+   - Si hay BD: que los tests lean la conexión de las variables `TEST_*_URL` de los anexos de datos (o mapea los nombres que ya use el proyecto en `verificar.yml`).
    - Si los tests no están preparados para TDD (sin fixtures de BD de prueba, sin configuración de Vitest), propón los cambios mínimos y pregúntame antes de incluirlos; pueden requerir dependencias.
    - Agregar `.claude/tickets/` y `.claude/settings.local.json` al `.gitignore` (crearlo si no existe).
 

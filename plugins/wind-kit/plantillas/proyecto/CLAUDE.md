@@ -36,11 +36,18 @@ Detalle y ejemplos en `.claude/reglas/principios.md`: léelo al planificar y ant
 @.claude/reglas/git-github.md
 @.claude/reglas/tickets.md
 
-**Arquitectura:** antes de crear un proyecto, módulo o funcionalidad nueva, lee `.claude/reglas/arquitectura.md`. En proyectos con otra estructura manda la existente (ver `docs/contexto/convenciones.md`).
+**Stack** (reglas, tests y arquitectura de referencia de cada tecnología):
+<completar: un import por anexo de `.claude/reglas/stack/` que aplique, p. ej. `@.claude/reglas/stack/frontend-react.md`. En un monorepo, cada anexo se importa en el `CLAUDE.md` de su carpeta, no aquí.>
 
-**Migraciones:** antes de planificar cualquier cambio en modelos, tablas, colecciones o claves de Redis, lee `.claude/reglas/migraciones.md`. Los cambios destructivos requieren aprobación explícita.
+La arquitectura de referencia de los anexos aplica a proyectos y módulos nuevos. En proyectos con otra estructura manda la existente (ver `docs/contexto/convenciones.md`).
 
-**Archivos del kit:** no puedes modificar `.claude/settings*.json`, `.claude/wind-kit.json` ni los archivos del plugin instalado. Para cambiar `CLAUDE.md` o `.claude/reglas/` se pide confirmación: propón el cambio y explica por qué. Los comandos, subagentes y el hook de protección vienen del plugin **wind-kit** y se cambian en su propio repo.
+**Migraciones:** antes de planificar cualquier cambio en modelos, tablas, colecciones o formato de datos persistidos, lee `.claude/reglas/migraciones.md`. Los cambios destructivos requieren aprobación explícita.
+
+**Archivos del kit:** no puedes modificar `.claude/settings*.json`, `.claude/wind-kit.json` ni los archivos del plugin instalado. `.claude/reglas/` y `docs/checklist-revision.md` son del kit: no se editan en el proyecto, los actualiza `/wind-kit:actualizar-kit`. Las excepciones del proyecto van en "Ajustes del proyecto" (abajo), con confirmación: propón el cambio y explica por qué. Los comandos, subagentes y el hook de protección vienen del plugin **wind-kit** y se cambian en su propio repo.
+
+## Ajustes del proyecto
+Excepciones y precisiones a las reglas del kit para este proyecto. Mandan sobre `.claude/reglas/`.
+- <completar o dejar vacío: p. ej. "Los nombres de código y tests van en inglés".>
 
 ## Contexto del proyecto
 @docs/contexto/INDICE.md
@@ -52,8 +59,9 @@ Detalle y ejemplos en `.claude/reglas/principios.md`: léelo al planificar y ant
 ## Dónde está cada cosa
 | Qué | Dónde |
 |---|---|
-| Reglas, principios, TDD y arquitectura de referencia | `.claude/reglas/` |
-| Servicios para tests (PostgreSQL, Redis, MongoDB) | `docker-compose.test.yml` |
+| Reglas, principios y TDD (del kit) | `.claude/reglas/` |
+| Reglas, tests y arquitectura de referencia por tecnología (del kit) | `.claude/reglas/stack/` |
+| Bases de datos para tests (si el proyecto tiene) | `docker-compose.test.yml` |
 | Comandos (`/wind-kit:...`), subagentes (`wind-kit:...`), hook de protección y plantillas | Plugin **wind-kit** (versión instalada en `.claude/wind-kit.json`) |
 | Tickets personales | `.claude/tickets/` |
 | Conocimiento del proyecto | `docs/contexto/` |

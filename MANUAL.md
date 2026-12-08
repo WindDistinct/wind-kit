@@ -69,16 +69,18 @@ CI en verde → merge (tú) → /wind-kit:ticket-cerrar
 
 | Nivel | Cuándo |
 |---|---|
-| Unitario backend (pytest) | Siempre |
-| Integración API (pytest + BD real en Docker) | Siempre |
-| Componentes React (Vitest + Testing Library) | Siempre |
-| End-to-end (Playwright) | Solo flujos críticos, si el proyecto lo tiene configurado |
+| Unitario | Siempre |
+| Integración (con BD real en Docker, si hay BD) | Siempre que haya backend |
+| Componentes | Siempre que haya frontend |
+| End-to-end | Solo flujos críticos, si el proyecto lo tiene configurado |
 
-Antes de correr los tests de integración: `docker compose -f docker-compose.test.yml up -d`
+Las herramientas de cada nivel están en el anexo de cada tecnología. Si el proyecto tiene BD, antes de correr los tests de integración: `docker compose -f docker-compose.test.yml up -d`
 
-**Arquitectura de referencia** (proyectos nuevos; en los existentes manda su estructura actual): `.claude/reglas/arquitectura.md`
-- Backend por módulo de dominio: `router` (HTTP) → `service` (negocio y consultas). Se agrega un `repository` solo si una consulta se repite o es compleja.
-- Frontend por funcionalidad (`features/pedidos/`), con datos vía TanStack Query.
+**Reglas del kit y anexos por tecnología:**
+- `.claude/reglas/` (principios, TDD, seguridad, migraciones, git, tickets) y `docs/checklist-revision.md` no mencionan ningún stack y son iguales en todos los proyectos. No se editan en el proyecto; los actualiza `/wind-kit:actualizar-kit`.
+- `.claude/reglas/stack/` trae solo los anexos que aplican: `backend-fastapi`, `frontend-react`, `datos-postgresql`, `datos-mongodb`, `datos-redis`. Cada uno tiene reglas, herramientas de test, ítems del checklist y una arquitectura de referencia (proyectos nuevos; en los existentes manda su estructura actual).
+- Una tecnología sin anexo (p. ej. Vue) usa solo `docs/contexto/convenciones.md`.
+- Las excepciones del proyecto a las reglas del kit van en la sección **Ajustes del proyecto** de `CLAUDE.md`.
 
 ---
 
@@ -164,12 +166,12 @@ Hay tres capas de revisión automática:
 | El agente se desvía o el diff es enorme | Interrúmpelo con `Esc`. Descarta tú (`git restore`), ajusta el ticket y vuelve a `/wind-kit:plan`. |
 | Se cerró la sesión | `/wind-kit:ticket-retomar` |
 | El agente no conoce un módulo o el contexto está desactualizado | `/wind-kit:actualizar-mapa` (o `completo`) |
-| Pregunta demasiado o muy poco | Ajusta el principio 1 en `.claude/reglas/principios.md` |
+| Pregunta demasiado o muy poco | Agrega una precisión al principio 1 en "Ajustes del proyecto" de `CLAUDE.md` |
 | `/wind-kit:verificar` tarda mucho | Usa solo el subagente que necesites (`/wind-kit:revisar`, `/wind-kit:probar`…) |
 | `gh` falla | `gh auth status`. Si no estás autenticado, `gh auth login`. |
 | Los tests de integración no conectan | Abre Docker Desktop y ejecuta `docker compose -f docker-compose.test.yml up -d`. Verifica con `ps`. |
 | La CI falló | `/wind-kit:ci` |
-| El ticket cambia la base de datos | El plan debe marcarlo como cambio de esquema y decir si es destructivo. Revisa la migración tú mismo (reglas en `.claude/reglas/migraciones.md`). |
+| El ticket cambia la base de datos | El plan debe marcarlo como cambio de esquema y decir si es destructivo. Revisa la migración tú mismo (reglas en `.claude/reglas/migraciones.md` y en el anexo de la BD). |
 | El agente quiere cambiar sus propios permisos o el hook | No puede: están bloqueados. Los permisos se cambian en `.claude/settings.json` por PR; el hook, en el repo de wind-kit con una versión nueva. |
 | No entiendes un concepto que aparece en el código | `/wind-kit:aprender <tema>` |
 | El pre-commit bloqueó tu commit por un secreto | Quita el secreto y muévelo a una variable de entorno. Si ya estaba en un commit anterior, rótalo. |
@@ -177,7 +179,7 @@ Hay tres capas de revisión automática:
 | El agente quiere borrar o cambiar un test para que pase | No lo apruebes sin entender por qué. Pídele que explique qué comportamiento cambió. |
 | Un comando `/wind-kit:...` no aparece | Revisa en `/plugin` que wind-kit esté instalado y habilitado (pestaña **Errors** si algo falla). Luego `/reload-plugins`. |
 | Hay una versión nueva de wind-kit | `/plugin marketplace update wind-kit` y luego `/wind-kit:actualizar-kit` en cada repo. |
-| Quieres cambiar una regla solo en este proyecto | Edita `.claude/reglas/` o `CLAUDE.md` y súbelo por PR, como cualquier código. |
+| Quieres cambiar una regla solo en este proyecto | Agrégala en "Ajustes del proyecto" de `CLAUDE.md` y súbela por PR. No edites `.claude/reglas/`: `/wind-kit:actualizar-kit` lo reemplaza. |
 | Quieres cambiar algo para todos los proyectos | Cámbialo en el repo de wind-kit, sube la versión y publícala (ver `README.md`). |
 
 ---
@@ -194,19 +196,21 @@ plugins/wind-kit/
                         instalar.py (lo ejecuta la persona: archivos protegidos y pre-commit)
   plantillas/           ticket, CLAUDE.md por carpeta, docker-compose.test.yml
     proyecto/           todo lo que /wind-kit:inicializar copia a cada repo
+      .claude/reglas/stack/   anexos por tecnología (se copian solo los que aplican)
   CHANGELOG.md          cambios por versión
 ```
-**En cada proyecto (copiado de las plantillas, adaptable):**
+**En cada proyecto (copiado de las plantillas):**
 ```
 CLAUDE.md               instrucciones del agente (índice; se carga siempre)
 .claude/
-  reglas/               principios, TDD, arquitectura, migraciones, seguridad, git/GitHub, tickets
+  reglas/               del kit (no se editan): principios, TDD, migraciones, seguridad, git/GitHub, tickets
+    stack/              del kit: anexos de las tecnologías del proyecto
   settings.json         permisos + habilita el plugin wind-kit
   wind-kit.json         versión del kit instalada en este repo
   tickets/              tickets personales (ignorado por git)
 docs/
   contexto/             mapa, glosario, convenciones, decisiones (ADR)
-  checklist-revision.md
+  checklist-revision.md del kit (no se edita)
 .github/
   workflows/verificar.yml   CI: lint, tests, dependencias, secretos, Semgrep
   pull_request_template.md

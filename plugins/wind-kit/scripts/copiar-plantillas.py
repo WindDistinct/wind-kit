@@ -4,7 +4,7 @@ tenga que reescribirlas.
 
 Uso (desde la raíz del repo):
     py -3 "<plugin>/scripts/copiar-plantillas.py"                  # solo muestra el estado
-    py -3 "<plugin>/scripts/copiar-plantillas.py" --copiar         # copia todas las nuevas
+    py -3 "<plugin>/scripts/copiar-plantillas.py" --copiar         # copia todas las nuevas, menos los anexos
     py -3 "<plugin>/scripts/copiar-plantillas.py" --copiar a b ... # copia solo esas
 
 Garantías:
@@ -26,6 +26,8 @@ PLANTILLAS = Path(__file__).resolve().parents[1] / "plantillas" / "proyecto"
 
 PROTEGIDOS = {".claude/settings.json", ".claude/settings.local.json", ".claude/wind-kit.json"}
 CARPETAS_PROTEGIDAS = (".claude/hooks/", ".claude/plugins/")
+# Anexos por tecnología: solo se copian si se nombran (no todos aplican a cada proyecto).
+ANEXOS = ".claude/reglas/stack/"
 
 
 def es_protegido(relativa: str) -> bool:
@@ -45,7 +47,9 @@ def estado(relativa: str, destino: Path) -> str:
     if not (destino / relativa).resolve().is_relative_to(destino.resolve()):
         return "fuera del repo (enlace simbólico en la ruta)"
     texto = (PLANTILLAS / relativa).read_text(encoding="utf-8", errors="replace")
-    return "nuevo, con <completar>" if "<completar" in texto else "nuevo"
+    if "<completar" in texto:
+        return "nuevo, con <completar>"
+    return "nuevo, anexo (copiar solo si aplica)" if relativa.startswith(ANEXOS) else "nuevo"
 
 
 def main(argumentos: list[str]) -> int:
@@ -71,7 +75,7 @@ def main(argumentos: list[str]) -> int:
         return 0
 
     errores = 0
-    for relativa in pedidas or todas:
+    for relativa in pedidas or [r for r in todas if not r.startswith(ANEXOS)]:
         situacion = estado(relativa, destino)
         if not situacion.startswith("nuevo"):
             # Pedirla explícitamente y no poder copiarla es un error; en "todas", se omite.

@@ -24,12 +24,12 @@ repos:
         args: [--fix]
       - id: ruff-format
 
-  # Frontend: descomentar y ajustar la carpeta si el proyecto tiene React.
+  # Frontend: descomentar y ajustar la carpeta y las extensiones si el proyecto tiene frontend JS/TS.
   # - repo: local
   #   hooks:
   #     - id: eslint
   #       name: eslint
   #       entry: npm --prefix frontend run lint
   #       language: system
-  #       files: ^frontend/.*\.(js|jsx|ts|tsx)$
+  #       files: ^frontend/.*\.(js|jsx|ts|tsx|vue)$
   #       pass_filenames: false

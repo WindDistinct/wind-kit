@@ -5,6 +5,25 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 - **MINOR** (1.1.0): funcionalidades nuevas compatibles (comandos, subagentes, reglas nuevas).
 - **PATCH** (1.0.1): correcciones.
 
+## [2.0.0] - 2026-12-08
+Reglas del kit sin stack y anexos por tecnología (issue #1, punto 2). **MAJOR:** mueve y elimina archivos de reglas; `/wind-kit:actualizar-kit` guía la migración.
+
+### Cambiado
+- Archivos **del kit** (`.claude/reglas/*.md`, `docs/checklist-revision.md`): ya no mencionan ninguna tecnología, se copian sin cambios y no se editan en el proyecto. Las excepciones van en la nueva sección "Ajustes del proyecto" de `CLAUDE.md`.
+- `tdd.md`: niveles genéricos (unitario, integración, componentes, end-to-end); las herramientas están en los anexos.
+- `migraciones.md`: solo lo general (clasificación, *expand → migrate → contract*, nunca modificar migraciones aplicadas); lo de cada BD pasó a su anexo.
+- `checklist-revision.md`: ítems genéricos; los de cada tecnología pasaron a su anexo.
+- `CLAUDE.backend.md` y `CLAUDE.frontend.md`: solo comandos y los imports de los anexos.
+- CI (`verificar.yml`): sin el job `config` ni los `if`; `/wind-kit:inicializar` borra los jobs y servicios de BD que no aplican.
+- Subagentes `auditor-seguridad`, `analista-performance` y `probador`: sin suponer FastAPI + React; leen los anexos presentes.
+- `/wind-kit:actualizar-kit` distingue archivos del kit (se reemplazan) de archivos del proyecto (se integran).
+
+### Agregado
+- Anexos en `.claude/reglas/stack/`: `backend-fastapi`, `frontend-react`, `datos-postgresql`, `datos-mongodb`, `datos-redis`. `/wind-kit:inicializar` copia solo los que aplican.
+
+### Eliminado
+- `.claude/reglas/arquitectura.md`: su contenido está en la sección "Arquitectura de referencia" de `backend-fastapi.md` y `frontend-react.md`, y lo de Redis/MongoDB en sus anexos de datos.
+
 ## [1.1.0] - 2026-12-08
 
 ### Corregido

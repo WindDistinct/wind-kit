@@ -8,10 +8,10 @@ Los comandos, subagentes y el hook se actualizan solos con el plugin. Pero las r
 
 2. **Novedades:** resume lo que cambió entre ambas versiones. Si existe `${CLAUDE_PLUGIN_ROOT}/CHANGELOG.md`, úsalo; si no, compara las plantillas.
 
-3. **Compara** cada archivo de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` con su equivalente en el repo y clasifica cada diferencia:
-   - **Cambio del kit** (la plantilla cambió): propón aplicarlo.
-   - **Personalización del proyecto** (el repo difiere de la plantilla por decisión propia: campos completados, reglas ajustadas, excepciones): **consérvala** y avísame si choca con el cambio del kit.
-   - **Archivo nuevo** del kit: propón crearlo.
+3. **Compara** cada archivo de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` con su equivalente en el repo (lee el plugin con Read). Hay dos clases de archivos:
+   - **Del kit** — `.claude/reglas/*.md`, los anexos de `.claude/reglas/stack/` y `docs/checklist-revision.md`. No se editan en el proyecto: propón reemplazarlos por la versión del plugin. Si un archivo del kit tiene cambios locales, muéstramelos y propón moverlos a "Ajustes del proyecto" en `CLAUDE.md` antes de reemplazarlo. Los anexos se actualizan solo si ya están en el repo; si el plugin trae un anexo nuevo que corresponde al stack del proyecto, propón agregarlo (y su import en el `CLAUDE.md` que corresponda).
+   - **Del proyecto** — todo lo demás (`CLAUDE.md`, CI, pre-commit, plantilla de PR, `docker-compose.test.yml`). Se adaptaron al instalar: compara con la plantilla y clasifica cada diferencia como **cambio del kit** (propón aplicarlo) o **personalización del proyecto** (consérvala y avísame si choca con el cambio del kit).
+   - **Archivo nuevo** del kit: propón crearlo. **Archivo eliminado** del kit: propón borrarlo y dime dónde quedó su contenido (el CHANGELOG lo indica).
    Nunca toques `docs/contexto/` ni `.claude/tickets/`: son del proyecto.
 
 4. **Muéstrame la propuesta** como diff por archivo, con lo que se aplica, lo que se conserva y los conflictos.

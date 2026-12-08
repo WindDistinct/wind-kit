@@ -11,4 +11,4 @@
 - Si un secreto llegó a un commit, avisa de inmediato: el secreto debe **rotarse** (cambiarse) aunque se borre del código, porque queda en el historial.
 - Para entender un fallo de la CI, usa `/wind-kit:ci`.
 
-- Las reglas específicas de backend y frontend están en el `CLAUDE.md` de cada carpeta (monorepo) o al final del `CLAUDE.md` raíz.
+- Las reglas de seguridad de cada tecnología están en su anexo (`.claude/reglas/stack/`).

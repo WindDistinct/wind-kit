@@ -40,6 +40,17 @@ def casos(base: Path):
     yield "todas: sale con 0", r.returncode == 0
     yield "todas: copia idéntico", (repo / tdd).read_bytes() == (PLANTILLAS / tdd).read_bytes()
     yield "todas: no crea settings.json", not (repo / ".claude" / "settings.json").exists()
+    yield "todas: no copia los anexos", not (repo / ".claude" / "reglas" / "stack").exists()
+
+    # Los anexos se copian solo si se nombran.
+    repo = repo_vacio(base, "anexos")
+    anexo = ".claude/reglas/stack/frontend-react.md"
+    r = ejecutar(repo, "--copiar", anexo)
+    yield "anexos: sale con 0", r.returncode == 0
+    yield "anexos: copia el nombrado", (repo / anexo).read_bytes() == (PLANTILLAS / anexo).read_bytes()
+    yield "anexos: solo ese", [p.name for p in (repo / ".claude" / "reglas" / "stack").iterdir()] == ["frontend-react.md"]
+    r = ejecutar(repo_vacio(base, "estado-anexos"))
+    yield "anexos: el estado los marca", f"{anexo}: nuevo, anexo" in r.stdout
 
     # Nunca sobrescribe.
     repo = repo_vacio(base, "existente")

@@ -2,7 +2,8 @@
 # - Corre en cada PR y en cada push a main (aviso temprano).
 # - Es reutilizable: un flujo de despliegue puede llamarlo antes de desplegar
 #   (uses: ./.github/workflows/verificar.yml) para que bloquee el despliegue si falla.
-# - La sección "Configuración del proyecto" la completa /inicializar.
+# - La sección "Configuración del proyecto" la completa /inicializar, que además borra
+#   los jobs (backend/frontend) y los servicios de BD que el proyecto no tiene.
 name: Verificar
 
 on:
@@ -17,8 +18,8 @@ permissions:
 
 env:
   # ── Configuración del proyecto ──────────────────────────────────────────
-  BACKEND_DIR: "<completar: carpeta del backend ('.' si está en la raíz; vacío si no hay)>"
-  FRONTEND_DIR: "<completar: carpeta del frontend ('.' si está en la raíz; vacío si no hay)>"
+  BACKEND_DIR: "<completar: carpeta del backend ('.' si está en la raíz)>"
+  FRONTEND_DIR: "<completar: carpeta del frontend ('.' si está en la raíz)>"
   PYTHON_VERSION: "<completar>"
   NODE_VERSION: "<completar>"
   BACKEND_INSTALL: "<completar: p. ej. pip install -r requirements.txt -r requirements-dev.txt>"
@@ -31,24 +32,10 @@ env:
   SEMGREP_VERSION: "<completar: p. ej. 1.100.0>"
 
 jobs:
-  config:
-    name: Detectar partes del proyecto
-    runs-on: ubuntu-latest
-    outputs:
-      backend: ${{ steps.d.outputs.backend }}
-      frontend: ${{ steps.d.outputs.frontend }}
-    steps:
-      - id: d
-        run: |
-          echo "backend=${{ env.BACKEND_DIR != '' }}" >> "$GITHUB_OUTPUT"
-          echo "frontend=${{ env.FRONTEND_DIR != '' }}" >> "$GITHUB_OUTPUT"
-
   backend:
     name: Backend (lint, tests, dependencias)
-    needs: config
-    if: needs.config.outputs.backend == 'true'
     runs-on: ubuntu-latest
-    services:
+    services:   # deja solo las BD que usa el proyecto (y sus TEST_*_URL)
       postgres:
         image: postgres:<completar-version-produccion>   # GitHub no permite variables aquí
         env:
@@ -96,8 +83,6 @@ jobs:
 
   frontend:
     name: Frontend (lint, tests, dependencias)
-    needs: config
-    if: needs.config.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
