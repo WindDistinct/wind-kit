@@ -16,6 +16,7 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 ### Cambiado
 - `tdd.md`: el idioma de los nombres de código y tests lo define `docs/contexto/convenciones.md`; los ejemplos del kit son ilustrativos (punto 4.2).
 - `checklist-revision.md`: acepta los tests de caracterización como "test que se vio fallar".
+- `/wind-kit:inicializar` escribe la propuesta completa en `.claude/tickets/0-inicializacion.md` (ignorado por git), que queda como registro de lo decidido. En el chat muestra solo un resumen: estado inicial, decisiones numeradas con recomendación y archivos agrupados (issue #1, punto 5).
 - La versión de gitleaks del pre-commit ya no viene fijada (`v8.23.0`): `/wind-kit:inicializar` usa la misma que `GITLEAKS_VERSION` de la CI, y ambos archivos lo indican en un comentario (punto 4.3).
 
 ## [2.0.0] - 2026-12-08

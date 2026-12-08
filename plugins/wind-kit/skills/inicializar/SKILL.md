@@ -2,7 +2,7 @@
 disable-model-invocation: true
 description: Instala y configura wind-kit en este repositorio antes de empezar a trabajar
 ---
-Vas a preparar este repositorio para trabajar con wind-kit. **No escribas ningún archivo hasta que yo apruebe la propuesta del paso 3.**
+Vas a preparar este repositorio para trabajar con wind-kit. **No escribas ningún archivo hasta que yo apruebe la propuesta del paso 3**, salvo la propia propuesta en `.claude/tickets/0-inicializacion.md`.
 
 Las plantillas del proyecto están en `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` (misma estructura de carpetas que tendrá el repo) y las auxiliares en `${CLAUDE_PLUGIN_ROOT}/plantillas/`. La versión del plugin está en `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
 
@@ -37,8 +37,14 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Flujos críticos del sistema (candidatos a tests end-to-end).
    - Usuario u organización de GitHub donde está el repo `wind-kit` (para `.claude/settings.json`), si la plantilla aún dice `WindDistinct`.
 
-3. **Propón** (muéstrame el contenido antes de escribir):
-   - **Estado inicial y CI en verde**, al principio de la propuesta: una tabla con lo medido en el paso 1 (lint, format, tests, auditoría: ✅ / ❌ con conteos / ⚪ no medido) y, para cada ❌, cómo quedará la CI en verde desde el primer commit:
+3. **Propón.** Escribe la propuesta completa en `.claude/tickets/0-inicializacion.md`, para que la revise con calma y quede registrada. `.claude/tickets/` queda ignorado por git: nunca la agregues al *staging*. En el chat muéstrame **solo un resumen**:
+   - la tabla del estado inicial;
+   - las decisiones que necesitas de mí, numeradas y con tu recomendación;
+   - los archivos agrupados: copiados sin cambios (solo nombres), adaptados (una línea cada uno con qué cambia) y nuevos del proyecto;
+   - la ruta de la propuesta completa.
+
+   La propuesta completa incluye:
+   - **Estado inicial y CI en verde**, al principio: una tabla con lo medido en el paso 1 (lint, format, tests, auditoría: ✅ / ❌ con conteos / ⚪ no medido) y, para cada ❌, cómo quedará la CI en verde desde el primer commit:
      - **Lint heredado:** primero lo que el linter corrige solo (`--fix`), en un commit aparte y solo si lo apruebo. Lo que quede no se arregla durante la instalación: se aplica un **trinquete** (las reglas que fallan pasan a advertencia y se fija un tope igual al conteo actual, p. ej. `eslint --max-warnings <N>`; en ruff, `per-file-ignores` con las reglas que fallan solo en los archivos existentes). El tope solo baja.
      - **Dependencias vulnerables:** primero `npm audit fix` (nunca `--force`) o actualizar dentro del rango de versiones declarado; muéstrame qué cambia en el lockfile. Si lo alto o crítico sigue, propón para cada paquete actualizar de versión mayor en un ticket propio o reemplazarlo; bajar `--audit-level` es debilitar la CI y solo lo decido yo.
      - **Tests que fallan:** no los corrijas ni los desactives; lístalos y propón un ticket. Decido yo si la CI arranca en rojo hasta corregirlos.
@@ -54,7 +60,7 @@ Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos e
    - Si los tests no están preparados para TDD (sin fixtures de BD de prueba, sin configuración de Vitest), propón los cambios mínimos y pregúntame antes de incluirlos; pueden requerir dependencias.
    - Agregar `.claude/tickets/` y `.claude/settings.local.json` al `.gitignore` (crearlo si no existe).
 
-4. Con mi aprobación, copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (o `echo ... >> .gitignore`). Deja todo en *staging* y propón el mensaje de commit.
+4. Con mi aprobación, anota en `.claude/tickets/0-inicializacion.md` lo que decidí en cada punto. Luego copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (o `echo ... >> .gitignore`). Deja todo en *staging* y propón el mensaje de commit.
 
    `.claude/settings.json` y `.claude/wind-kit.json` están protegidos contra el agente: los crea el script de instalación, que ejecuto yo (a ti el hook te lo impide). Si `.claude/settings.json` ya existía, el script no lo toca: muéstrame cómo integrar los permisos del kit para que lo edite yo.
 
