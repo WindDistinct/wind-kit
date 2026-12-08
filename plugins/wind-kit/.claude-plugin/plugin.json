@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "description": "Comandos, subagentes de verificación, hook de protección de git/GitHub y plantillas de proyecto para trabajar con Claude Code",
   "author": {
-    "name": "<TU-USUARIO-GITHUB>"
+    "name": "WindDistinct"
   }
 }

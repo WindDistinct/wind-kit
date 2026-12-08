@@ -84,7 +84,7 @@
     "wind-kit": {
       "source": {
         "source": "github",
-        "repo": "<TU-USUARIO-GITHUB>/wind-kit"
+        "repo": "WindDistinct/wind-kit"
       }
     }
   },

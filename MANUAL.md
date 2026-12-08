@@ -23,7 +23,7 @@ gh auth setup-git
 
 **A. Primera vez en tu máquina:** agrega el marketplace e instala el plugin.
 ```
-claude plugin marketplace add <TU-USUARIO-GITHUB>/wind-kit
+claude plugin marketplace add WindDistinct/wind-kit
 claude plugin install wind-kit@wind-kit
 ```
 

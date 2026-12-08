@@ -11,7 +11,7 @@ Este repo es a la vez el **marketplace** (`.claude-plugin/marketplace.json`) y e
 ```
 gh auth login
 gh auth setup-git
-claude plugin marketplace add <TU-USUARIO-GITHUB>/wind-kit
+claude plugin marketplace add WindDistinct/wind-kit
 claude plugin install wind-kit@wind-kit
 ```
 Luego, en cada proyecto: `/wind-kit:inicializar`. Detalles en el manual.

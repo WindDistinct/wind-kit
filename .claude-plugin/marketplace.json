@@ -2,7 +2,7 @@
   "name": "wind-kit",
   "description": "Kit de trabajo con Claude Code: planificación, tickets, TDD, verificación y seguridad para proyectos FastAPI + React",
   "owner": {
-    "name": "<TU-USUARIO-GITHUB>"
+    "name": "WindDistinct"
   },
   "plugins": [
     {

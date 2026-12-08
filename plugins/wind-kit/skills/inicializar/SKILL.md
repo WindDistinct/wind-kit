@@ -25,7 +25,7 @@ Las plantillas del proyecto están en `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto
    - Carpetas o archivos que no debes tocar.
    - Versiones de producción de PostgreSQL, Redis y MongoDB que no hayas encontrado.
    - Flujos críticos del sistema (candidatos a tests end-to-end).
-   - Usuario u organización de GitHub donde está el repo `wind-kit` (para `.claude/settings.json`), si la plantilla aún dice `<TU-USUARIO-GITHUB>`.
+   - Usuario u organización de GitHub donde está el repo `wind-kit` (para `.claude/settings.json`), si la plantilla aún dice `WindDistinct`.
 
 3. **Propón** (muéstrame el contenido antes de escribir):
    - Copia de todas las plantillas de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` al repo, con los campos `<completar>` resueltos.
