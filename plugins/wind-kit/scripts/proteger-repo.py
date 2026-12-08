@@ -28,7 +28,8 @@ BLOQUEADOS_GIT = (
 GIT = r"\bgit\b(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+"
 
 REGLAS_GIT = [
-    (re.compile(GIT + r"(" + "|".join(map(re.escape, BLOQUEADOS_GIT)) + r")\b"),
+    # (?![\w-]): el subcomando completo; `merge-base` o `am-algo` son otros comandos.
+    (re.compile(GIT + r"(" + "|".join(map(re.escape, BLOQUEADOS_GIT)) + r")(?![\w-])"),
      "git {0} está reservado a la persona."),
     # stash list/show solo leen; cualquier otro stash guarda, aplica o borra trabajo.
     (re.compile(GIT + r"(stash)\b(?!\s+(?:list|show)\b)"),

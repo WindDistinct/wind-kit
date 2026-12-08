@@ -7,6 +7,21 @@
           {
             "type": "command",
             "command": "py -3 \"${CLAUDE_PLUGIN_ROOT}/scripts/proteger-repo.py\""
+          },
+          {
+            "type": "command",
+            "command": "py -3 \"${CLAUDE_PLUGIN_ROOT}/scripts/vigilar-protegidos.py\" antes"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3 \"${CLAUDE_PLUGIN_ROOT}/scripts/vigilar-protegidos.py\" despues"
           }
         ]
       }

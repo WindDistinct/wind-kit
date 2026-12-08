@@ -5,6 +5,17 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 - **MINOR** (1.1.0): funcionalidades nuevas compatibles (comandos, subagentes, reglas nuevas).
 - **PATCH** (1.0.1): correcciones.
 
+## [2.3.0] - 2026-12-08
+
+### Agregado
+- `scripts/vigilar-protegidos.py` (hook antes y después de cada Bash): si un comando modifica un archivo protegido, lo restaura y avisa al agente. Cubre los cambios que `proteger-repo.py` no ve porque no están en el texto del comando, por ejemplo un script escrito por el agente.
+  - Vigila `.claude/settings.json`, `.claude/settings.local.json`, `.claude/wind-kit.json`, `~/.claude/settings.json`, `hooks.json` y los scripts del plugin.
+  - En los `settings*.json` acepta solo agregar reglas a `permissions.allow`, que es lo que escribe Claude Code cuando la persona acepta un permiso con "no volver a preguntar".
+  - Límites: no cubre procesos que el comando deja en segundo plano ni la modificación del propio vigilante. La barrera completa es un sandbox del sistema operativo.
+
+### Corregido
+- Hook: `git merge-base` ya no se bloquea (la regla de `git merge` lo atrapaba).
+
 ## [2.2.0] - 2026-12-08
 Cierra el issue #1.
 
