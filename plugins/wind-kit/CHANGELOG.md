@@ -5,6 +5,19 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 - **MINOR** (1.1.0): funcionalidades nuevas compatibles (comandos, subagentes, reglas nuevas).
 - **PATCH** (1.0.1): correcciones.
 
+## [2.2.0] - 2026-12-08
+Cierra el issue #1.
+
+### Cambiado
+- `/wind-kit:inicializar` escribe la propuesta completa en `.claude/tickets/0-inicializacion.md` (ignorado por git), que queda como registro de lo decidido. En el chat muestra solo un resumen: estado inicial, decisiones numeradas con recomendación y archivos agrupados (issue #1, punto 5).
+- `/wind-kit:inicializar` (issue #1, punto 7):
+  - Ya no pregunta lo que dedujo ni lo que no aplica. El repo del marketplace lo lee de `known_marketplaces.json`, y Docker y las versiones de BD solo se piden si hay BD.
+  - Detecta los finales de línea y, en Windows o si el repo mezcla LF y CRLF, propone un `.gitattributes`. Normalizar lo ya commiteado va en un commit aparte y lo decide la persona.
+  - Aclara cómo usar `actualizar-mapa` durante la instalación: mapea aunque haya cambios sin commit y usa `HEAD` como último commit mapeado.
+
+### Corregido
+- Hook y `settings.json`: `git stash list` y `git stash show` ya no se bloquean, porque solo leen. El resto de `git stash` sigue reservado a la persona.
+
 ## [2.1.0] - 2026-12-08
 
 ### Agregado
@@ -16,12 +29,6 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 ### Cambiado
 - `tdd.md`: el idioma de los nombres de código y tests lo define `docs/contexto/convenciones.md`; los ejemplos del kit son ilustrativos (punto 4.2).
 - `checklist-revision.md`: acepta los tests de caracterización como "test que se vio fallar".
-- `/wind-kit:inicializar` escribe la propuesta completa en `.claude/tickets/0-inicializacion.md` (ignorado por git), que queda como registro de lo decidido. En el chat muestra solo un resumen: estado inicial, decisiones numeradas con recomendación y archivos agrupados (issue #1, punto 5).
-- `/wind-kit:inicializar` (issue #1, punto 7):
-  - Ya no pregunta lo que dedujo ni lo que no aplica. El repo del marketplace lo lee de `known_marketplaces.json`, y Docker y las versiones de BD solo se piden si hay BD.
-  - Detecta los finales de línea y, en Windows o si el repo mezcla LF y CRLF, propone un `.gitattributes`. Normalizar lo ya commiteado va en un commit aparte y lo decide la persona.
-  - Aclara cómo usar `actualizar-mapa` durante la instalación: mapea aunque haya cambios sin commit y usa `HEAD` como último commit mapeado.
-- Hook y `settings.json`: `git stash list` y `git stash show` ya no se bloquean, porque solo leen. El resto de `git stash` sigue reservado a la persona.
 - La versión de gitleaks del pre-commit ya no viene fijada (`v8.23.0`): `/wind-kit:inicializar` usa la misma que `GITLEAKS_VERSION` de la CI, y ambos archivos lo indican en un comentario (punto 4.3).
 
 ## [2.0.0] - 2026-12-08
