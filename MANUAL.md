@@ -190,6 +190,7 @@ plugins/wind-kit/
   agents/               subagentes de verificación (wind-kit:...)
   hooks/hooks.json      registra el hook de protección
   scripts/              proteger-repo.py (bloquea git, GitHub y cambios al kit)
+                        copiar-plantillas.py (copia las plantillas sin sobrescribir)
   plantillas/           ticket, CLAUDE.md por carpeta, docker-compose.test.yml
     proyecto/           todo lo que /wind-kit:inicializar copia a cada repo
   CHANGELOG.md          cambios por versión

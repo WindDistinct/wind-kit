@@ -5,11 +5,30 @@
 Sale con código 1 si algún comando no se comporta como se espera.
 """
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-HOOK = Path(__file__).resolve().parents[1] / "plugins" / "wind-kit" / "scripts" / "proteger-repo.py"
+SCRIPTS = Path(__file__).resolve().parents[1] / "plugins" / "wind-kit" / "scripts"
+
+# El hook se prueba copiado a una ruta como la de un plugin instalado
+# (~/.claude/plugins/cache/...), que es donde aplican sus excepciones.
+_TEMPORAL = tempfile.TemporaryDirectory()
+INSTALADO = Path(_TEMPORAL.name).resolve() / ".claude" / "plugins" / "cache" / "wind-kit" / "wind-kit" / "1.0.0" / "scripts"
+INSTALADO.mkdir(parents=True)
+for _script in ("proteger-repo.py", "copiar-plantillas.py"):
+    shutil.copy(SCRIPTS / _script, INSTALADO / _script)
+
+HOOK = INSTALADO / "proteger-repo.py"
+COPIAR = INSTALADO / "copiar-plantillas.py"
+# La misma ruta escrita de las formas en que la escribe el agente.
+COPIAR_WIN = str(COPIAR)
+COPIAR_POSIX = COPIAR.as_posix()
+COPIAR_GITBASH = "/" + COPIAR_POSIX[0].lower() + COPIAR_POSIX[2:]
+# Un script con el mismo nombre fuera del plugin no está permitido.
+COPIAR_FALSO = "C:/tmp/.claude/plugins/x/scripts/copiar-plantillas.py"
 
 DEBEN_PASAR = [
     "git status",
@@ -27,6 +46,25 @@ DEBEN_PASAR = [
     "docker compose -f docker-compose.test.yml up -d",
     "cat CLAUDE.md",
     "echo high quality",
+    # Lectura de archivos protegidos y del plugin.
+    "cat .claude/settings.json",
+    r"cat plugins\wind-kit\plantillas\proyecto\.claude\settings.json",
+    "ls -la ~/.claude/plugins/cache",
+    "head -20 .claude/settings.local.json",
+    "tail -n 5 .claude/wind-kit.json",
+    'grep -rn "deny" .claude/settings.json',
+    "find ~/.claude/plugins -name '*.md'",
+    "wc -l .claude/settings.json",
+    "diff .claude/settings.json ~/.claude/plugins/cache/wind-kit/x/settings.json",
+    # Agregar líneas a .gitignore (issue #1).
+    "echo .claude/settings.local.json >> .gitignore",
+    r"printf '\n.claude/tickets/\n.claude/settings.local.json\n' >> .gitignore",
+    "echo .claude/tickets/ >> .gitignore && echo .claude/settings.local.json >> ./.gitignore",
+    # Scripts del propio plugin (issue #1).
+    f'py -3 "{COPIAR_WIN}"',
+    f'py -3 "{COPIAR_POSIX}" --copiar',
+    f"py {COPIAR_GITBASH} --copiar .claude/reglas/tdd.md docs/checklist-revision.md",
+    f"python '{COPIAR_POSIX}' --copiar .claude/settings.json",  # el script lo rechaza
 ]
 
 DEBEN_BLOQUEARSE = [
@@ -55,6 +93,33 @@ DEBEN_BLOQUEARSE = [
     "echo x > .claude/wind-kit.json",
     "rm -rf ~/.claude/plugins/cache",
     "claude plugin uninstall wind-kit@wind-kit",
+    # La excepción de lectura no cubre escrituras.
+    "cat x > .claude/settings.json",
+    "cat x >> .claude/settings.local.json",
+    "cat .claude/settings.json | tee .claude/settings.local.json",
+    "cat .claude/settings.json && rm .claude/settings.json",
+    "cat .claude/settings.json; echo {} > .claude/settings.json",
+    "cat .claude/settings.json\nrm .claude/settings.json",
+    "cat $(echo {} > .claude/settings.json)",
+    "cat `rm -rf ~/.claude/plugins`",
+    "find ~/.claude/plugins -name '*.py' -delete",
+    "find ~/.claude/plugins -exec rm {} +",
+    "find .claude -name settings.json -fprint .claude/settings.local.json",
+    "cp .claude/settings.json .claude/settings.local.json",
+    "sort -o .claude/settings.json x",
+    # La excepción de .gitignore no cubre nada más.
+    "echo {} > .claude/settings.local.json",
+    "echo x >> .gitignore && echo {} > .claude/settings.json",
+    "echo .claude/settings.json >> .gitignore; rm -rf ~/.claude/plugins",
+    "echo $(cat .claude/settings.json) >> .gitignore",
+    "echo .claude/settings.local.json >> .gitignore | tee .claude/settings.json",
+    # La excepción de scripts no cubre otros scripts ni comandos compuestos.
+    f'py -3 "{COPIAR_FALSO}" --copiar',
+    f'py -3 "{HOOK.parent / "otro.py"}"',
+    f'py -3 "{COPIAR_POSIX}" > .claude/settings.json',
+    f'py -3 "{COPIAR_POSIX}" && echo {{}} > .claude/settings.json',
+    f'py -3 "{COPIAR_POSIX}" $(rm -rf ~/.claude/plugins)',
+    f'cp "{COPIAR_POSIX}" .claude/hooks/x.py',
 ]
 
 

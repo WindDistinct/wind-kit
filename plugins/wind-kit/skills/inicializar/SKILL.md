@@ -6,10 +6,19 @@ Vas a preparar este repositorio para trabajar con wind-kit. **No escribas ningú
 
 Las plantillas del proyecto están en `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` (misma estructura de carpetas que tendrá el repo) y las auxiliares en `${CLAUDE_PLUGIN_ROOT}/plantillas/`. La versión del plugin está en `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
 
+**Archivos del plugin:** léelos con la herramienta Read. El hook bloquea los comandos Bash que mencionan la carpeta del plugin, salvo los de solo lectura sin encadenar (`cat`, `ls`, `grep`…) y el script de copia:
+
+```sh
+py -3 "${CLAUDE_PLUGIN_ROOT}/scripts/copiar-plantillas.py"                     # estado de cada plantilla, no escribe
+py -3 "${CLAUDE_PLUGIN_ROOT}/scripts/copiar-plantillas.py" --copiar [archivos]  # copia (todas las nuevas si no indicas archivos)
+```
+
+Ejecútalo solo, sin combinarlo con otros comandos. Nunca sobrescribe archivos existentes ni crea los protegidos.
+
 1. **Detecta** (sin modificar nada):
    - Si ya existe `.claude/wind-kit.json`, el kit ya está instalado: detente y sugiere `/wind-kit:actualizar-kit`.
    - Prerrequisitos: `gh auth status` (GitHub CLI autenticado), `py --version` y `docker compose version` (Docker Desktop). Si falta alguno, avísame cómo resolverlo.
-   - Qué archivos de las plantillas **ya existen** en el repo (`CLAUDE.md`, `.claude/settings.json`, `.github/workflows/`, `.pre-commit-config.yaml`, `.github/pull_request_template.md`…). Nunca los sobrescribas: para cada uno propón cómo integrar el contenido.
+   - Qué archivos de las plantillas **ya existen** en el repo (ejecuta el script de copia sin `--copiar`) (`CLAUDE.md`, `.claude/settings.json`, `.github/workflows/`, `.pre-commit-config.yaml`, `.github/pull_request_template.md`…). Nunca los sobrescribas: para cada uno propón cómo integrar el contenido.
    - ¿Es un proyecto nuevo o existente? Si es existente, ¿su estructura coincide con `.claude/reglas/arquitectura.md` de la plantilla? Si no coincide, la existente manda: descríbela en `convenciones.md`.
    - Estructura: ¿monorepo (backend + frontend) o un solo proyecto? ¿En qué carpetas?
    - Stack y versiones (Python/Node, BD, ORM, librerías clave, gestor de paquetes).
@@ -28,7 +37,7 @@ Las plantillas del proyecto están en `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto
    - Usuario u organización de GitHub donde está el repo `wind-kit` (para `.claude/settings.json`), si la plantilla aún dice `WindDistinct`.
 
 3. **Propón** (muéstrame el contenido antes de escribir):
-   - Copia de todas las plantillas de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` al repo, con los campos `<completar>` resueltos.
+   - Copia de las plantillas de `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto/` al repo con el script de copia. Lista las que se copian sin cambios y, de las que se adaptan (campos `<completar>` u otros ajustes), muestra solo los cambios respecto de la plantilla.
    - `CLAUDE.md`: si es monorepo, crea además `backend/CLAUDE.md` y `frontend/CLAUDE.md` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/CLAUDE.backend.md` y `CLAUDE.frontend.md`; si es un solo proyecto, integra la plantilla que corresponda en el `CLAUDE.md` raíz.
    - El contexto inicial en `docs/contexto/` siguiendo las instrucciones de `/wind-kit:actualizar-mapa completo`.
    - Si no existe, `docker-compose.test.yml` a partir de `${CLAUDE_PLUGIN_ROOT}/plantillas/docker-compose.test.yml`, con las versiones de producción. Si existe uno equivalente, úsalo y no lo dupliques.
@@ -38,7 +47,7 @@ Las plantillas del proyecto están en `${CLAUDE_PLUGIN_ROOT}/plantillas/proyecto
    - Si los tests no están preparados para TDD (sin fixtures de BD de prueba, sin configuración de Vitest), propón los cambios mínimos y pregúntame antes de incluirlos; pueden requerir dependencias.
    - Agregar `.claude/tickets/` y `.claude/settings.local.json` al `.gitignore` (crearlo si no existe).
 
-4. Con mi aprobación, escribe los archivos. `.claude/settings.json` y `.claude/wind-kit.json` están protegidos contra el agente: **muéstrame su contenido final para que los cree yo**. `.claude/wind-kit.json` registra la versión instalada:
+4. Con mi aprobación, copia las plantillas con `copiar-plantillas.py --copiar` y luego edita las que se adaptan; no reescribas a mano las que van sin cambios. Para el `.gitignore` usa la herramienta Edit (o `echo ... >> .gitignore`). `.claude/settings.json` y `.claude/wind-kit.json` están protegidos contra el agente: **muéstrame su contenido final para que los cree yo**. `.claude/wind-kit.json` registra la versión instalada:
    ```json
    { "version": "<version de plugin.json>", "instalado": "<fecha>" }
    ```

@@ -26,6 +26,7 @@ Luego, en cada proyecto: `/wind-kit:inicializar`. Detalles en el manual.
    claude plugin validate .
    claude plugin validate ./plugins/wind-kit
    py tests/test_proteger_repo.py
+   py tests/test_copiar_plantillas.py
    ```
 3. Sube `version` en `plugins/wind-kit/.claude-plugin/plugin.json` según `CHANGELOG.md` (MAJOR.MINOR.PATCH) y registra los cambios en el `CHANGELOG.md`.
    **Sin cambiar `version`, los usuarios no reciben la actualización.**
@@ -35,4 +36,4 @@ Luego, en cada proyecto: `/wind-kit:inicializar`. Detalles en el manual.
 ## Reglas para cambiar el kit
 - Los cambios al kit pasan por PR, como cualquier código: el kit es un control de seguridad.
 - No cambies el `name` del plugin ni del marketplace: rompe las instalaciones existentes.
-- El hook (`plugins/wind-kit/scripts/proteger-repo.py`) se prueba antes de publicar: `py tests/test_proteger_repo.py`. Si cambias el hook, agrega casos a la prueba.
+- El hook (`plugins/wind-kit/scripts/proteger-repo.py`) se prueba antes de publicar: `py tests/test_proteger_repo.py`. Si cambias el hook, agrega casos a la prueba. Lo mismo con `copiar-plantillas.py` (`py tests/test_copiar_plantillas.py`): el hook le permite escribir, así que sus garantías también son un control de seguridad.

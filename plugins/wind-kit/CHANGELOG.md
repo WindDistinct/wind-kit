@@ -5,6 +5,18 @@ Formato: [versionado semántico](https://semver.org/lang/es/).
 - **MINOR** (1.1.0): funcionalidades nuevas compatibles (comandos, subagentes, reglas nuevas).
 - **PATCH** (1.0.1): correcciones.
 
+## [1.1.0] - 2026-12-08
+
+### Corregido
+- El hook ya no bloquea el flujo de `/wind-kit:inicializar` (issue #1):
+  - Permite ejecutar los scripts del propio plugin, verificando que la ruta sea la del plugin instalado.
+  - Permite agregar líneas a `.gitignore` aunque mencionen `.claude/settings.local.json`.
+  - Permite leer los archivos protegidos y los del plugin con un solo comando de lectura (`cat`, `ls`, `head`, `tail`, `grep`, `find`, `wc`, `diff`), sin redirecciones, tuberías ni encadenados.
+
+### Agregado
+- `scripts/copiar-plantillas.py`: copia las plantillas de proyecto sin que el agente las reescriba. Nunca sobrescribe archivos existentes ni crea los protegidos.
+- `/wind-kit:inicializar` usa el script para copiar y lee los archivos del plugin con Read.
+
 ## [1.0.0] - 2026-12-07
 Primera versión.
 
